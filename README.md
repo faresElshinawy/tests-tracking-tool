@@ -1,6 +1,6 @@
 # Test run tracker
 
-Shows test runs in VS Code: the status bar at the bottom, and "Test runs" in the Explorer.
+Shows test runs in VS Code: the status bar at the bottom, and "Test runs" in the Explorer. A window shows only the runs started in the folder it has open, or below it.
 
 ## Install
 

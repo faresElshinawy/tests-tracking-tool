@@ -1,11 +1,11 @@
 {
-  "name": "test-run-tracker", "displayName": "Test Run Tracker", "publisher": "local", "version": "0.1.0",
+  "name": "test-run-tracker", "displayName": "Test Run Tracker", "publisher": "local", "version": "0.1.1",
   "description": "Shows test runs recorded by track.js: progress, new and known failures, history.",
   "engines": { "vscode": "^1.80.0" }, "main": "./extension.js", "activationEvents": ["onStartupFinished"],
   "contributes": {
     "configuration": { "title": "Test Run Tracker", "properties": { "testRunTracker.folder": { "type": "string", "default": "", "description": "Folder with track.js and its runs. Empty = test-run-tracker in your home folder." } } },
     "views": { "explorer": [{ "id": "testRunTracker.runs", "name": "Test runs" }] },
-    "viewsWelcome": [{ "view": "testRunTracker.runs", "contents": "No runs yet. They appear here when tests are started with track.js." }],
+    "viewsWelcome": [{ "view": "testRunTracker.runs", "contents": "No runs of this project yet. They appear here when its tests are started with track.js." }],
     "commands": [
       { "command": "testRunTracker.show", "title": "Test runs: show" },
       { "command": "testRunTracker.history", "title": "Test runs: every test that failed", "icon": "$(history)" },
