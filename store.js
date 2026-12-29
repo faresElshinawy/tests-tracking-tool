@@ -21,12 +21,34 @@ function settle(run, now = Date.now(), alive = isAlive) {
   return { ...run, status: 'stopped', ended: run.updated, current: null };
 }
 
-/** The newest runs, newest first. */
-function listRuns(home, limit = 20) {
-  const dir = path.join(home, 'runs');
+const plainPath = (name) => process.platform === 'win32' ? path.resolve(name).toLowerCase() : path.resolve(name); // F: and f: are the same drive
+
+/** Was this run started in one of these folders, or somewhere below it? */
+function isIn(run, folders) {
+  const cwd = plainPath(run.cwd);
+  return folders.map(plainPath).some((folder) => cwd === folder || cwd.startsWith(folder.endsWith(path.sep) ? folder : folder + path.sep));
+}
+
+const finished = new Map(); // file => run: it does not change any more, and the list is read every second
+
+function readRun(file) {
+  if (finished.has(file)) return finished.get(file);
+  const run = readJson(file, null);
+  if (run && run.status !== 'running') finished.set(file, run);
+  return run;
+}
+
+/** The newest runs of the projects in these folders, newest first. */
+function listRuns(home, folders, limit = 20) {
+  const dir = path.join(home, 'runs'), runs = [];
   let names = [];
-  try { names = fs.readdirSync(dir).sort().reverse().slice(0, limit); } catch { return []; }
-  return names.map((name) => readJson(path.join(dir, name, 'state.json'), null)).filter(Boolean).map((run) => settle(run));
+  try { names = fs.readdirSync(dir).sort().reverse(); } catch { return []; }
+  for (const name of names) {
+    if (runs.length >= limit) break;
+    const run = readRun(path.join(dir, name, 'state.json'));
+    if (run && isIn(run, folders)) runs.push(settle(run));
+  }
+  return runs;
 }
 
 /** Stopping the script can leave the tests themselves running; asked for a day, since numbers are used again. */
@@ -52,4 +74,4 @@ function summary(run, now = Date.now()) {
   return `${run.done}/${run.total ?? '?'}, ${failed}, ${minutes(run, now)}${end}`;
 }
 
-module.exports = { writeFile, readJson, isAlive, settle, listRuns, newFailures, leftover, summary, minutes };
+module.exports = { writeFile, readJson, isAlive, settle, isIn, listRuns, newFailures, leftover, summary, minutes };

@@ -2,6 +2,7 @@ const vscode = require('vscode'), fs = require('fs'), os = require('os'), path =
 const { listRuns, newFailures, leftover, summary } = require('./store');
 
 const home = () => vscode.workspace.getConfiguration('testRunTracker').get('folder') || path.join(os.homedir(), 'test-run-tracker');
+const folders = () => (vscode.workspace.workspaceFolders ?? []).filter((folder) => folder.uri.scheme === 'file').map((folder) => folder.uri.fsPath);
 const icon = (name, color) => new vscode.ThemeIcon(name, color ? new vscode.ThemeColor(color) : undefined);
 const shortName = (test) => test.replace(/^.*\\/, '');
 
@@ -59,7 +60,7 @@ function activate(context) {
   bar.command = 'testRunTracker.show';
   let last = '';
   const refresh = () => {
-    runs.runs = listRuns(home());
+    runs.runs = listRuns(home(), folders()); // only of the project open in this window
     const run = runs.runs[0];
     if (!run) { bar.hide(); } else {
       const [name] = look(run);
