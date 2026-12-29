@@ -1,0 +1,10 @@
+# recorded on this machine, never published
+runs/
+baselines/
+history.json
+failures-history.md
+*.tmp
+
+# built by pack.py
+*.vsix
+__pycache__/

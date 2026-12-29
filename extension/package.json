@@ -1,0 +1,24 @@
+{
+  "name": "test-run-tracker", "displayName": "Test Run Tracker", "publisher": "local", "version": "0.1.0",
+  "description": "Shows test runs recorded by track.js: progress, new and known failures, history.",
+  "engines": { "vscode": "^1.80.0" }, "main": "./extension.js", "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "configuration": { "title": "Test Run Tracker", "properties": { "testRunTracker.folder": { "type": "string", "default": "", "description": "Folder with track.js and its runs. Empty = test-run-tracker in your home folder." } } },
+    "views": { "explorer": [{ "id": "testRunTracker.runs", "name": "Test runs" }] },
+    "viewsWelcome": [{ "view": "testRunTracker.runs", "contents": "No runs yet. They appear here when tests are started with track.js." }],
+    "commands": [
+      { "command": "testRunTracker.show", "title": "Test runs: show" },
+      { "command": "testRunTracker.history", "title": "Test runs: every test that failed", "icon": "$(history)" },
+      { "command": "testRunTracker.failures", "title": "Open this run's failures", "icon": "$(list-flat)" },
+      { "command": "testRunTracker.output", "title": "Open this run's full output", "icon": "$(output)" }
+    ],
+    "menus": {
+      "view/title": [{ "command": "testRunTracker.history", "when": "view == testRunTracker.runs", "group": "navigation" }],
+      "view/item/context": [
+        { "command": "testRunTracker.failures", "when": "view == testRunTracker.runs && viewItem == tests", "group": "inline" },
+        { "command": "testRunTracker.output", "when": "view == testRunTracker.runs && viewItem =~ /^(tests|steps)$/", "group": "inline" }
+      ],
+      "commandPalette": [{ "command": "testRunTracker.failures", "when": "false" }, { "command": "testRunTracker.output", "when": "false" }]
+    }
+  }
+}
